@@ -26,7 +26,7 @@
         android:fontFamily="@font/montserrat_bold"
         android:lineSpacingMultiplier="0.9"
         android:paddingStart="-3dp"
-        android:text="Zenith City"
+        android:text="Brasil City Roleplay"
         android:textAllCaps="true"
         android:textColor="@color/white"
         android:textSize="50.0sp"
