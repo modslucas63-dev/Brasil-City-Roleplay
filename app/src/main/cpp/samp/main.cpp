@@ -289,7 +289,7 @@ void DoInitStuff()
 
         //ReadSettingFile();
 
-        pNetGame = new CNetGame("jogar.centralpvp.com", 2467, pSettings->Get().szNickName, pSettings->Get().szPassword);
+        pNetGame = new CNetGame("190.102.40.7", 7828, pSettings->Get().szNickName, pSettings->Get().szPassword);
         bNetworkInited = true;
 
         FLog("DoInitStuff end");
