@@ -12,6 +12,7 @@ import android.view.animation.AnimationUtils;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.VideoView;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -24,6 +25,8 @@ public class LoadingScreen {
 
     private Activity activity;
     private View mainLayout;
+    private VideoView loadingVideo;
+    private boolean loadingVideoActive = false;
     private TextView loadingStatusText;
     private TextView musicTitle;
     private ImageButton btnPlayPause;
@@ -74,6 +77,25 @@ public class LoadingScreen {
 
         // Setup music controls
         setupMusicControls();
+
+        loadingVideo = mainLayout.findViewById(R.id.loadingVideo);
+
+        if (loadingVideo != null) {
+            loadingVideo.setOnPreparedListener(mp -> {
+                mp.setLooping(true);
+                mp.setVolume(1.0f, 1.0f);
+                if (loadingVideoActive) loadingVideo.start();
+            });
+
+            loadingVideo.setVideoURI(Uri.parse(
+                "android.resource://" + activity.getPackageName()
+                + "/" + R.raw.brasilcity_loadscreen
+            ));
+        }
+
+        View musicPanel = mainLayout.findViewById(R.id.musicPlayerLayout);
+        if (musicPanel != null) musicPanel.setVisibility(View.GONE);
+
     }
 
     private AudioManager audioManager;
@@ -279,6 +301,7 @@ public class LoadingScreen {
     }
 
     public void playMusic() {
+        if (loadingVideo != null) return;
         if (playlist.length == 0) return;
 
         try {
@@ -401,6 +424,11 @@ public class LoadingScreen {
     }
 
     public void hide() {
+        loadingVideoActive = false;
+        if (loadingVideo != null && loadingVideo.isPlaying()) {
+            loadingVideo.pause();
+        }
+        if (mediaPlayer != null && isPlaying) stopMusic();
         if (mainLayout != null) {
             mainLayout.setVisibility(View.INVISIBLE);
         }
@@ -414,16 +442,10 @@ public class LoadingScreen {
         if (mainLayout != null) {
             mainLayout.setVisibility(View.VISIBLE);
             startLoadingSequence();
-            // Auto-play loading music from assets
-            if (!isPlaying && playlist.length == 0) {
-                try {
-                    playlist = new String[]{"music/loading_bg.opus"};
-                    currentTrackIndex = 0;
-                    playMusic();
-                } catch (Exception e) {
-                    // Music file not found or unsupported format
-                }
-            }
+
+        loadingVideoActive = true;
+        if (mediaPlayer != null && isPlaying) stopMusic();
+        if (loadingVideo != null) loadingVideo.start();
         }
     }
 

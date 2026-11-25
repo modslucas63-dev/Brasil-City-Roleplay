@@ -29,7 +29,7 @@ public class Api {
 
     // Endpoint HTTPS próprio para verificar atualizações do launcher
     public static final String LAUNCHER_UPDATE_URL =
-        "https://updates.nexionoficial.online/launcher_update.json";
+        "https://modslucas63-dev.github.io/Brasil-City-Updates/launcher_update.json";
 
     public static String getUpdateUrl(String version) {
         return BASE_URL + "/data/update.zip";

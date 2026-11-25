@@ -4,17 +4,12 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <ImageView
-        android:id="@+id/loadingBackground"
+    <VideoView
+        android:id="@+id/loadingVideo"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:src="@drawable/loading_bg" />
+        android:layout_height="match_parent" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#55000000" />
+
 
     <LinearLayout
         android:layout_width="wrap_content"
