@@ -666,7 +666,20 @@ public class MainActivity extends AppCompatActivity {
                     new android.os.Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            showSocialDevelopmentNotice("Discord");
+                        private void openSocialLink(String url) {
+    try {
+        if (url == null || url.trim().isEmpty()) {
+            safeShowToast("https://discord.gg/jhjGy2g8q");
+            return;
+        }
+
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        startActivity(intent);
+    } catch (Exception e) {
+        safeShowToast("Não foi possível abrir o Discord");
+    }
+}
+                            openSocialLink(Api.DISCORD_URL);
                         }
                     }, 200L);
                 }
