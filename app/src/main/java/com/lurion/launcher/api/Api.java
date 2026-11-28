@@ -24,6 +24,11 @@ public class Api {
 
     public static final String TELEGRAM_URL = "https://t.me/priderussiacrmp";
     public static final String VK_URL = "https://vk.com/priderussiacrmp";
+    public static final String DISCORD_URL =
+        "https://discord.gg/jhjGy2g8q";
+
+public static final String YOUTUBE_URL =
+        "https://youtube.com/@sidneymatosyt";
 
     public static final String CLIENT_LOCK_URL = BASE_URL + "/lock.json";
 
