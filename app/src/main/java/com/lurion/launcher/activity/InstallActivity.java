@@ -374,7 +374,7 @@ public class InstallActivity extends AppCompatActivity {
         try {
             File fteamFile = new File(outputPath, "fteam.txt");
             java.io.FileWriter writer = new java.io.FileWriter(fteamFile);
-            writer.write("created by fteam (ferkus team)");
+            writer.write("created by SidneyMatos (Brasil City)");
             writer.close();
         } catch (Exception e) {
             e.printStackTrace();
