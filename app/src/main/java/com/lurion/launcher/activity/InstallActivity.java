@@ -334,6 +334,12 @@ public class InstallActivity extends AppCompatActivity {
                 // Android/Linux só reconhece "/" como separador de diretórios.
                 // Normalizamos ANTES de criar o arquivo, não apenas no texto da tela.
                 String entryName = originalEntryName.replace('\\', '/');
+
+                // O pacote atual traz gta3.etc.dat dentro de "db/gta3/New Folder/".
+                // Esse diretório extra não faz parte do caminho esperado pelo motor GTA.
+                // Remove somente esse invólucro, preservando o restante da estrutura.
+                entryName = entryName.replaceAll("(?i)(/gta3)/New Folder/", "$1/");
+
                 while (entryName.startsWith("./")) {
                     entryName = entryName.substring(2);
                 }
