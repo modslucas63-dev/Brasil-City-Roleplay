@@ -45,45 +45,21 @@ public class Api {
     }
 
     /**
-     * Procura os arquivos reais do GTA em qualquer subpasta do diretório do jogo.
-     * O pacote pode ser extraído na raiz ou em uma pasta interna, por isso não
-     * dependemos de um caminho fixo nem do marcador fteam.txt.
+     * Confirma os arquivos de dados no caminho que o motor GTA utiliza.
+     * A busca recursiva antiga aceitava "db/gta3/New Folder/gta3.etc.dat",
+     * fazendo o launcher mostrar JOGAR mesmo com a estrutura incorreta.
      */
     public static java.io.File findGameDataFile() {
-        return findGameDataFile(new java.io.File(GAME_CACHE_PATH), 0);
-    }
-
-    private static java.io.File findGameDataFile(java.io.File directory, int depth) {
-        if (directory == null || depth > 20 || !directory.isDirectory()) {
-            return null;
+        java.io.File gta3Etc = new java.io.File(GAME_CACHE_PATH, "db/gta3/gta3.etc.dat");
+        if (gta3Etc.isFile() && gta3Etc.length() > 0L) {
+            return gta3Etc;
         }
 
-        java.io.File[] children = directory.listFiles();
-        if (children == null) {
-            return null;
+        java.io.File gta3Img = new java.io.File(GAME_CACHE_PATH, "db/gta3/gta3.img");
+        if (gta3Img.isFile() && gta3Img.length() > 0L) {
+            return gta3Img;
         }
 
-        // Primeiro verifica os arquivos desta pasta.
-        for (java.io.File child : children) {
-            if (!child.isFile() || child.length() <= 0L) {
-                continue;
-            }
-
-            String fileName = child.getName().toLowerCase(java.util.Locale.ROOT);
-            if ("gta3.etc.dat".equals(fileName) || "gta3.img".equals(fileName)) {
-                return child;
-            }
-        }
-
-        // Depois procura nas subpastas, sem depender da estrutura interna do ZIP.
-        for (java.io.File child : children) {
-            if (child.isDirectory()) {
-                java.io.File found = findGameDataFile(child, depth + 1);
-                if (found != null) {
-                    return found;
-                }
-            }
-        }
         return null;
     }
 
