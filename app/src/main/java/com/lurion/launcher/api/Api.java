@@ -13,7 +13,7 @@ public class Api {
      * Ainda precisa ser validado/substituído pelo pacote oficial do Brasil City.
      */
     public static final String GAME_CACHE_ZIP =
-        "https://drive.usercontent.google.com/download?id=1nrwaHgLplRAk7X72yrERlH8qyRPnvGok&export=download&confirm=t";
+        "https://github.com/modslucas63-dev/Brasil-City-Updates/releases/download/game-files-v1/brasilcity-game-files.zip";
 
     public static final String UPDATE_JSON = RAW_CONFIG_URL + "game_update.json";
     public static final String SERVERS_JSON = RAW_CONFIG_URL + "servers.json";
