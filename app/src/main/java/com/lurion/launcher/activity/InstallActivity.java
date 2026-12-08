@@ -333,7 +333,7 @@ public class InstallActivity extends AppCompatActivity {
                 // Alguns ZIPs gerados no Windows armazenam caminhos com barra invertida.
                 // Android/Linux só reconhece "/" como separador de diretórios.
                 // Normalizamos ANTES de criar o arquivo, não apenas no texto da tela.
-                String entryName = originalEntryName.replace('\\\\', '/');
+                String entryName = originalEntryName.replace('\\', '/');
                 while (entryName.startsWith("./")) {
                     entryName = entryName.substring(2);
                 }
