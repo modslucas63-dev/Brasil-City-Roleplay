@@ -225,6 +225,19 @@ void RestartGameConnection()
 
 void DoInitStuff()
 {
+    // Não inicializa a rede sem o caminho de armazenamento e as configurações.
+    if (g_pszStorage == nullptr || g_pszStorage[0] == '\0') {
+        FLog("ERROR: SAMP storage path was not initialized");
+        return;
+    }
+    if (pSettings == nullptr) {
+        ReadSettingFile();
+    }
+    if (pSettings == nullptr) {
+        FLog("ERROR: SAMP settings were not initialized");
+        return;
+    }
+
     if (bGameInited == false)
     {
         // Start the loading sequence on Java side
@@ -297,10 +310,60 @@ void DoInitStuff()
 }
 
 extern "C" {
+JNIEXPORT void JNICALL Java_com_nexion_online_SAMP_setStoragePath(JNIEnv *pEnv, jobject thiz, jstring path)
+{
+    if (path == nullptr) {
+        LOGE("SAMP storage path is null");
+        return;
+    }
+
+    const char* chars = pEnv->GetStringUTFChars(path, nullptr);
+    if (chars == nullptr) {
+        LOGE("Could not read SAMP storage path");
+        return;
+    }
+
+    std::string normalizedPath(chars);
+    pEnv->ReleaseStringUTFChars(path, chars);
+
+    if (normalizedPath.empty()) {
+        LOGE("SAMP storage path is empty");
+        return;
+    }
+
+    if (normalizedPath.back() != '/') {
+        normalizedPath.push_back('/');
+    }
+
+    char* newStoragePath = static_cast<char*>(std::malloc(normalizedPath.size() + 1));
+    if (newStoragePath == nullptr) {
+        LOGE("Could not allocate SAMP storage path");
+        return;
+    }
+
+    std::memcpy(newStoragePath, normalizedPath.c_str(), normalizedPath.size() + 1);
+
+    if (g_pszStorage != nullptr) {
+        std::free(g_pszStorage);
+    }
+    g_pszStorage = newStoragePath;
+
+    FLog("SAMP storage path initialized: %s", g_pszStorage);
+
+    // CSettings precisa ser criado antes do primeiro MainLoop/DoInitStuff.
+    if (pSettings == nullptr) {
+        ReadSettingFile();
+    }
+}
+
 JNIEXPORT void JNICALL Java_com_nexion_online_SAMP_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 {
-    pJavaWrapper = new CJavaWrapper(pEnv, thiz);
+    // Protege contra qualquer ordem de inicialização inesperada.
+    if (g_pszStorage != nullptr && pSettings == nullptr) {
+        ReadSettingFile();
+    }
 
+    pJavaWrapper = new CJavaWrapper(pEnv, thiz);
 }
 JNIEXPORT void JNICALL Java_com_nexion_online_GTASA_onApplicationPaused(JNIEnv *pEnv, jobject thiz)
 {
