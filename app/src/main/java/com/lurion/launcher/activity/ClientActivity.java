@@ -9,12 +9,13 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 import com.nexion.online.R;
+import com.nexion.launcher.api.Api;
 
 public class ClientActivity extends AppCompatActivity {
 
     private TextView lockMessageText;
     private Handler handler;
-    private static final String LOCK_URL = "https://pride-russia-game";
+    private static final String LOCK_URL = Api.CLIENT_LOCK_URL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -1,14 +1,22 @@
 package com.nexion.launcher.api;
 
 public class Api {
-    private static final String BASE_URL = "https://pride-russia-game.ru";
-    private static final String DATA_TEST_URL = BASE_URL + "/data_test";
+    public static final String SERVER_NAME = "Brasil City Roleplay";
+    public static final String SERVER_HOST = "190.102.40.7";
+    public static final int SERVER_PORT = 7828;
 
+    private static final String RAW_CONFIG_URL =
+        "https://raw.githubusercontent.com/modslucas63-dev/Brasil-City-Roleplay/main/config/";
+
+    /*
+     * Pacote-base que já estava configurado no projeto original.
+     * Ainda precisa ser validado/substituído pelo pacote oficial do Brasil City.
+     */
     public static final String GAME_CACHE_ZIP =
         "https://drive.usercontent.google.com/download?id=1nrwaHgLplRAk7X72yrERlH8qyRPnvGok&export=download&confirm=t";
 
-    public static final String UPDATE_JSON = DATA_TEST_URL + "/update.json";
-    public static final String SERVERS_JSON = DATA_TEST_URL + "/servers.json";
+    public static final String UPDATE_JSON = RAW_CONFIG_URL + "game_update.json";
+    public static final String SERVERS_JSON = RAW_CONFIG_URL + "servers.json";
 
     /*
      * Diretório externo específico do aplicativo. Em Android 11+ ele pode ser
@@ -22,22 +30,18 @@ public class Api {
     public static final String FTEAM_FILE = GAME_CACHE_PATH + "fteam.txt";
     public static final String VERSION_FILE = GAME_CACHE_PATH + "version.txt";
 
-    public static final String TELEGRAM_URL = "https://t.me/priderussiacrmp";
-    public static final String VK_URL = "https://vk.com/priderussiacrmp";
-    public static final String DISCORD_URL =
-        "https://discord.gg/jhjGy2g8q";
+    public static final String DISCORD_URL = "https://discord.gg/jhjGy2g8q";
 
-public static final String YOUTUBE_URL =
-        "https://youtube.com/@sidneymatosyt";
+    // Link provisório: substituir pelo canal oficial do Brasil City quando informado.
+    public static final String YOUTUBE_URL = "https://www.youtube.com/";
 
-    public static final String CLIENT_LOCK_URL = BASE_URL + "/lock.json";
+    public static final String CLIENT_LOCK_URL = RAW_CONFIG_URL + "lock.json";
 
-    // Endpoint HTTPS próprio para verificar atualizações do launcher
-    public static final String LAUNCHER_UPDATE_URL =
-        "https://modslucas63-dev.github.io/Brasil-City-Updates/launcher_update.json";
+    // Manifesto de atualização do próprio launcher.
+    public static final String LAUNCHER_UPDATE_URL = RAW_CONFIG_URL + "launcher_update.json";
 
     public static String getUpdateUrl(String version) {
-        return BASE_URL + "/data/update.zip";
+        return GAME_CACHE_ZIP;
     }
 
     public static boolean isStorageAvailable() {

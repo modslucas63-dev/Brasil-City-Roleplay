@@ -48,8 +48,8 @@ import java.util.regex.Pattern;
 public class MainActivity extends AppCompatActivity {
 
     private EditText nickname;
-    private String selectedServer = "ТЕСТ";
-    private String serverPort = "7777";
+    private String selectedServer = Api.SERVER_NAME;
+    private String serverPort = String.valueOf(Api.SERVER_PORT);
     private static final int PERMISSION_REQUEST_CODE = 1000;
     private boolean permissionsGranted = false;
     private boolean isInitialLoad = true;
@@ -240,12 +240,10 @@ public class MainActivity extends AppCompatActivity {
 
         loadCurrentVersion();
         createNecessaryDirectories();
-        loadServerFromIni();
-        replaceTestServerWithMoscow();
+        configureBrasilCityServer();
         checkAndRequestPermissions();
         initUIComponents(animation);
         initSocialButtons(animation);
-        loadServerSelection();
         setLauncherLoadingProgress(82);
 
         new Handler().postDelayed(this::LoadNick, 100);
@@ -272,8 +270,8 @@ public class MainActivity extends AppCompatActivity {
         if (playButton == null)
             return;
         boolean installed = IsGameInstalled();
-        playButton.setText(installed ? "JOGAR" : "ATUALIZAR");
-        playButton.setContentDescription(installed ? "Jogar" : "Atualizar jogo");
+        playButton.setText(installed ? "JOGAR" : "ATUALIZAR ARQUIVOS");
+        playButton.setContentDescription(installed ? "Jogar" : "Atualizar arquivos do jogo");
         playButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 installed ? R.drawable.launcher_play_small : R.drawable.launcher_update_small,
                 0,
@@ -658,64 +656,48 @@ public class MainActivity extends AppCompatActivity {
         youtubeButton = findViewById(R.id.button_youtube);
 
         if (discordButton != null) {
-            discordButton.setOnClickListener(new OnClickListener() {
-                public void onClick(View v) {
-                    if (animation != null) {
-                        v.startAnimation(animation);
-                    }
-                    new android.os.Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                        private void openSocialLink(String url) {
-    try {
-        if (url == null || url.trim().isEmpty()) {
-            safeShowToast("https://discord.gg/jhjGy2g8q");
-            return;
-        }
-
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        startActivity(intent);
-    } catch (Exception e) {
-        safeShowToast("Não foi possível abrir o Discord");
-    }
-}
-                            openSocialLink(Api.DISCORD_URL);
-                        }
-                    }, 200L);
-                }
+            discordButton.setOnClickListener(v -> {
+                if (animation != null) v.startAnimation(animation);
+                new Handler().postDelayed(
+                        () -> openSocialLink(Api.DISCORD_URL, "Discord"),
+                        200L
+                );
             });
         }
 
         if (instagramButton != null) {
-            instagramButton.setOnClickListener(new OnClickListener() {
-                public void onClick(View v) {
-                    if (animation != null) {
-                        v.startAnimation(animation);
-                    }
-                    new android.os.Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            showSocialDevelopmentNotice("Instagram");
-                        }
-                    }, 200L);
-                }
+            instagramButton.setOnClickListener(v -> {
+                if (animation != null) v.startAnimation(animation);
+                new Handler().postDelayed(
+                        () -> showSocialDevelopmentNotice("Instagram"),
+                        200L
+                );
             });
         }
 
         if (youtubeButton != null) {
-            youtubeButton.setOnClickListener(new OnClickListener() {
-                public void onClick(View v) {
-                    if (animation != null) {
-                        v.startAnimation(animation);
-                    }
-                    new android.os.Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            showSocialDevelopmentNotice("YouTube");
-                        }
-                    }, 200L);
-                }
+            youtubeButton.setOnClickListener(v -> {
+                if (animation != null) v.startAnimation(animation);
+                new Handler().postDelayed(
+                        () -> openSocialLink(Api.YOUTUBE_URL, "YouTube"),
+                        200L
+                );
             });
+        }
+    }
+
+    private void openSocialLink(String url, String network) {
+        if (url == null || url.trim().isEmpty()) {
+            safeShowToast("Link do " + network + " ainda não configurado.");
+            return;
+        }
+
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.e("BrasilCityLauncher", "Não foi possível abrir " + network, e);
+            safeShowToast("Não foi possível abrir o " + network + ".");
         }
     }
 
@@ -748,7 +730,9 @@ public class MainActivity extends AppCompatActivity {
         if (!settingsFile.exists()) {
             try {
                 writeIniValue(settingsFile, "client", "name", "");
-                writeIniValue(settingsFile, "client", "server", "ТЕСТ");
+                writeIniValue(settingsFile, "client", "server", Api.SERVER_NAME);
+                writeIniValue(settingsFile, "client", "host", Api.SERVER_HOST);
+                writeIniValue(settingsFile, "client", "port", String.valueOf(Api.SERVER_PORT));
                 writeIniValue(settingsFile, "debug", "debug", "false");
             } catch (Exception e) {
                 e.printStackTrace();
@@ -758,8 +742,8 @@ public class MainActivity extends AppCompatActivity {
         File serverIniFile = new File(sampDir, "serv.ini");
         if (!serverIniFile.exists()) {
             try {
-                writeIniValue(serverIniFile, "server", "name", "ТЕСТ");
-                writeIniValue(serverIniFile, "server", "port", "7777");
+                writeIniValue(serverIniFile, "server", "name", Api.SERVER_NAME);
+                writeIniValue(serverIniFile, "server", "port", String.valueOf(Api.SERVER_PORT));
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -816,46 +800,36 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void replaceTestServerWithMoscow() {
+    private void configureBrasilCityServer() {
         try {
-            File settingsFile = new File(Api.GAME_CACHE_PATH, "SAMP/settings.ini");
-            if (settingsFile.exists()) {
-                String savedServer = readIniValue(settingsFile, "client", "server");
-                if (savedServer != null && savedServer.equals("ТЕСТ")) {
-                    writeIniValue(settingsFile, "client", "server", "ТЕСТ");
-                    selectedServer = "ТЕСТ";
-                }
+            File sampDir = new File(Api.GAME_CACHE_PATH, "SAMP");
+            if (!sampDir.exists() && !sampDir.mkdirs()) {
+                throw new IOException("Não foi possível criar a pasta SAMP");
             }
 
-            File serverIniFile = new File(Api.GAME_CACHE_PATH, "SAMP/serv.ini");
-            if (serverIniFile.exists()) {
-                String serverName = readIniValue(serverIniFile, "server", "name");
-                if (serverName != null && serverName.equals("ТЕСТ")) {
-                    writeIniValue(serverIniFile, "server", "name", "ТЕСТ");
-                    selectedServer = "ТЕСТ";
-                }
-            }
+            File settingsFile = new File(sampDir, "settings.ini");
+            writeIniValue(settingsFile, "client", "server", Api.SERVER_NAME);
+            writeIniValue(settingsFile, "client", "host", Api.SERVER_HOST);
+            writeIniValue(settingsFile, "client", "port", String.valueOf(Api.SERVER_PORT));
 
-            if (selectedServer != null && selectedServer.equals("ТЕСТ")) {
-                selectedServer = "ТЕСТ";
-            }
+            File serverIniFile = new File(sampDir, "serv.ini");
+            writeIniValue(serverIniFile, "server", "name", Api.SERVER_NAME);
+            writeIniValue(serverIniFile, "server", "port", String.valueOf(Api.SERVER_PORT));
 
+            selectedServer = Api.SERVER_NAME;
+            serverPort = String.valueOf(Api.SERVER_PORT);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("BrasilCityLauncher", "Falha ao configurar o servidor", e);
+            safeShowToast("Não foi possível configurar o servidor Brasil City.");
         }
     }
 
     private void saveServerSelection() {
         try {
-            File settingsDir = new File(Api.GAME_CACHE_PATH, "SAMP");
-            if (!settingsDir.exists()) {
-                settingsDir.mkdirs();
-            }
-
-            File f = new File(settingsDir, "settings.ini");
-            writeIniValue(f, "client", "server", selectedServer);
+            configureBrasilCityServer();
         } catch (Exception e) {
-            safeShowToast("Ошибка сохранения сервера: " + e.getMessage());
+            Log.e("BrasilCityLauncher", "Falha ao salvar o servidor", e);
+            safeShowToast("Não foi possível salvar a conexão do servidor.");
         }
     }
 
@@ -875,9 +849,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        if (selectedServer == null || selectedServer.isEmpty()) {
-            return;
-        }
+        configureBrasilCityServer();
 
         if (!IsGameInstalled()) {
             ToLoad();
@@ -1165,22 +1137,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void setSelectedServer(String serverName, String port) {
-        this.selectedServer = serverName;
-        this.serverPort = port;
-
-        try {
-            File serverIniFile = new File(Api.GAME_CACHE_PATH, "SAMP/serv.ini");
-            writeIniValue(serverIniFile, "server", "name", serverName);
-            writeIniValue(serverIniFile, "server", "port", port);
-
-            File settingsFile = new File(Api.GAME_CACHE_PATH, "SAMP/settings.ini");
-            writeIniValue(settingsFile, "client", "server", serverName);
-
-            safeShowToast("Сервер изменен на: " + serverName);
-
-        } catch (Exception e) {
-            safeShowToast("Ошибка сохранения сервера");
-        }
+        configureBrasilCityServer();
     }
 
     private void writeIniValue(File iniFile, String section, String key, String value) throws IOException {
@@ -1308,7 +1265,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         if (!isInitialLoad) {
             LoadNick();
-            loadServerSelection();
+            configureBrasilCityServer();
             updatePlayButtonState();
         }
     }

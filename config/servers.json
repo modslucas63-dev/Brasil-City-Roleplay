@@ -1,0 +1,9 @@
+{
+  "servers": [
+    {
+      "name": "Brasil City Roleplay",
+      "host": "190.102.40.7",
+      "port": 7828
+    }
+  ]
+}
