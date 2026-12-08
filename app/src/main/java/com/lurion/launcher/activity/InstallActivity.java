@@ -148,7 +148,8 @@ public class InstallActivity extends AppCompatActivity {
     }
 
     private void returnToMainActivity() {
-        startActivity(new Intent(this, MainActivity.class));
+        // InstallActivity foi aberta por startActivityForResult.
+        // Finalizar devolve o controle à MainActivity original e entrega o resultado.
         finish();
     }
 

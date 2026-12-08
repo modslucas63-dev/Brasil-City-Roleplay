@@ -943,15 +943,16 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
 
-        // O pacote Brasil City distribui os dados em db/gta3 e pode não
-        // conter o gta3.img no diretório texdb usado por outras builds.
+        // Os arquivos do pacote oficial ficam dentro de "downloand/".
+        // A verificação deve usar o mesmo diretório que o instalador valida.
         File[] gameFiles = new File[] {
                 new File(Api.GAME_TEXDB_PATH, "gta3.img"),
+                new File(Api.GAME_INSTALL_PATH, "db/gta3/New Folder/gta3.etc.dat"),
                 new File(Api.GAME_CACHE_PATH, "db/gta3/New Folder/gta3.etc.dat")
         };
 
         for (File gameFile : gameFiles) {
-            if (gameFile.isFile() && gameFile.length() > 0L) {
+            if (gameFile.isFile() && gameFile.length() > 1_000_000L) {
                 return true;
             }
         }
