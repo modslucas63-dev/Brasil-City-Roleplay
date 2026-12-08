@@ -283,10 +283,26 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     }
 
 
+    // Define o diretório privado de arquivos do jogo ANTES de a superfície nativa
+    // poder iniciar o loop do GTA. O C++ usa esse caminho para settings, fontes e logs.
+    private native void setStoragePath(String path);
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
 
         Log.i(TAG, "**** onCreate");
+
+        java.io.File storageDirectory = getExternalFilesDir(null);
+        if (storageDirectory == null) {
+            Log.e(TAG, "Não foi possível obter o diretório externo privado do jogo.");
+        } else {
+            if (!storageDirectory.exists() && !storageDirectory.mkdirs()) {
+                Log.e(TAG, "Não foi possível criar o diretório do jogo: " + storageDirectory.getAbsolutePath());
+            } else {
+                setStoragePath(storageDirectory.getAbsolutePath());
+            }
+        }
+
         super.onCreate(savedInstanceState);
 
         //if(!SignatureChecker.isSignatureValid(this, getPackageName()))
