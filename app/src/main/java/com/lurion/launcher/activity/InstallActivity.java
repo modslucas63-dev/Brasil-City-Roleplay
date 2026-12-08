@@ -328,15 +328,25 @@ public class InstallActivity extends AppCompatActivity {
             long extractedBytes = 0L;
             int lastProgress = -1;
             for (ZipEntry entry : entries) {
-                String entryName = entry.getName();
+                String originalEntryName = entry.getName();
+
+                // Alguns ZIPs gerados no Windows armazenam caminhos com barra invertida.
+                // Android/Linux só reconhece "/" como separador de diretórios.
+                // Normalizamos ANTES de criar o arquivo, não apenas no texto da tela.
+                String entryName = originalEntryName.replace('\\\\', '/');
+                while (entryName.startsWith("./")) {
+                    entryName = entryName.substring(2);
+                }
+
                 File target = new File(outputDir, entryName);
                 String targetPath = target.getCanonicalPath();
                 if (!targetPath.equals(outputDir.getCanonicalPath()) &&
                         !targetPath.startsWith(outputRoot)) {
-                    throw new IOException("Entrada ZIP inválida: " + entryName);
+                    throw new IOException("Entrada ZIP inválida: " + originalEntryName);
                 }
 
-                if (entry.isDirectory()) {
+                boolean directoryEntry = entry.isDirectory() || entryName.endsWith("/");
+                if (directoryEntry) {
                     if (!target.exists() && !target.mkdirs())
                         throw new IOException("Não foi possível criar: " + targetPath);
                     continue;
@@ -358,10 +368,9 @@ public class InstallActivity extends AppCompatActivity {
                                 : 0;
                         if (progress != lastProgress) {
                             lastProgress = progress;
-                            String visibleName = entryName.replace('\\', '/');
-                            updateExtractionProgress(visibleName, progress,
+                            updateExtractionProgress(entryName, progress,
                                     extractedBytes, totalBytes);
-                            updateNotification("Extração", "Baixando: " + visibleName,
+                            updateNotification("Extração", "Baixando: " + entryName,
                                     progress, 100, false);
                         }
                     }
