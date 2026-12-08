@@ -939,23 +939,40 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean IsGameInstalled() {
         File fteamFile = new File(Api.FTEAM_FILE);
-        File gameFile = new File(Api.GAME_TEXDB_PATH, "gta3.img");
-        return checkFteamFile(fteamFile) && gameFile.isFile() && gameFile.length() > 1_000_000L;
+        if (!checkFteamFile(fteamFile)) {
+            return false;
+        }
+
+        // O pacote Brasil City distribui os dados em db/gta3 e pode não
+        // conter o gta3.img no diretório texdb usado por outras builds.
+        File[] gameFiles = new File[] {
+                new File(Api.GAME_TEXDB_PATH, "gta3.img"),
+                new File(Api.GAME_CACHE_PATH, "db/gta3/New Folder/gta3.etc.dat")
+        };
+
+        for (File gameFile : gameFiles) {
+            if (gameFile.isFile() && gameFile.length() > 0L) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean checkFteamFile(File fteamFile) {
         try {
             if (fteamFile.exists() && fteamFile.length() > 0) {
-                Scanner scanner = new Scanner(fteamFile);
-                if (scanner.hasNextLine()) {
-                    String firstLine = scanner.nextLine().trim();
-                    scanner.close();
-                    return firstLine.equals("created by fteam (ferkus team)");
+                try (Scanner scanner = new Scanner(fteamFile)) {
+                    if (scanner.hasNextLine()) {
+                        String firstLine = scanner.nextLine().trim();
+                        // Aceita o marcador gravado pelo instalador Brasil City
+                        // e o marcador usado nas versões anteriores do cliente.
+                        return firstLine.equals("created by SidneyMatos (Brasil City)") ||
+                                firstLine.equals("created by fteam (ferkus team)");
+                    }
                 }
-                scanner.close();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("MainActivity", "Erro ao verificar os arquivos instalados", e);
         }
         return false;
     }
