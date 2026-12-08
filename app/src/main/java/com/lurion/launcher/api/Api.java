@@ -44,6 +44,49 @@ public class Api {
         return GAME_CACHE_ZIP;
     }
 
+    /**
+     * Procura os arquivos reais do GTA em qualquer subpasta do diretório do jogo.
+     * O pacote pode ser extraído na raiz ou em uma pasta interna, por isso não
+     * dependemos de um caminho fixo nem do marcador fteam.txt.
+     */
+    public static java.io.File findGameDataFile() {
+        return findGameDataFile(new java.io.File(GAME_CACHE_PATH), 0);
+    }
+
+    private static java.io.File findGameDataFile(java.io.File directory, int depth) {
+        if (directory == null || depth > 20 || !directory.isDirectory()) {
+            return null;
+        }
+
+        java.io.File[] children = directory.listFiles();
+        if (children == null) {
+            return null;
+        }
+
+        // Primeiro verifica os arquivos desta pasta.
+        for (java.io.File child : children) {
+            if (!child.isFile() || child.length() <= 0L) {
+                continue;
+            }
+
+            String fileName = child.getName().toLowerCase(java.util.Locale.ROOT);
+            if ("gta3.etc.dat".equals(fileName) || "gta3.img".equals(fileName)) {
+                return child;
+            }
+        }
+
+        // Depois procura nas subpastas, sem depender da estrutura interna do ZIP.
+        for (java.io.File child : children) {
+            if (child.isDirectory()) {
+                java.io.File found = findGameDataFile(child, depth + 1);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
     public static boolean isStorageAvailable() {
         java.io.File gameDir = new java.io.File(GAME_CACHE_PATH);
         if (!gameDir.exists() && !gameDir.mkdirs()) {

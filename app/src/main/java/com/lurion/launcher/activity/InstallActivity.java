@@ -280,10 +280,14 @@ public class InstallActivity extends AppCompatActivity {
 
                 long extractedTotalBytes = extractZipWithProgress(zipFile, outputDir);
 
-                File extractedDir = new File(Api.GAME_INSTALL_PATH);
-                if (!extractedDir.exists() || !extractedDir.isDirectory()) {
-                    throw new Exception("Os arquivos não foram extraídos corretamente");
+                // Confirma que os dados do GTA foram realmente extraídos.
+                // A estrutura de pastas do ZIP pode variar entre versões do pacote.
+                File gameDataFile = Api.findGameDataFile();
+                if (gameDataFile == null || gameDataFile.length() <= 0L) {
+                    throw new Exception("Download concluído, mas gta3.etc.dat/gta3.img não foi encontrado após a extração. Verifique o pacote do jogo.");
                 }
+                android.util.Log.i("InstallActivity", "Dados do jogo encontrados em: " +
+                        gameDataFile.getAbsolutePath() + " (" + gameDataFile.length() + " bytes)");
 
                 createFteamFile(outputPath);
                 createVersionFile(outputPath);

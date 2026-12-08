@@ -938,25 +938,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean IsGameInstalled() {
-        File fteamFile = new File(Api.FTEAM_FILE);
-        if (!checkFteamFile(fteamFile)) {
-            return false;
-        }
+        File gameDataFile = Api.findGameDataFile();
+        boolean installed = gameDataFile != null && gameDataFile.length() > 0L;
 
-        // Os arquivos do pacote oficial ficam dentro de "downloand/".
-        // A verificação deve usar o mesmo diretório que o instalador valida.
-        File[] gameFiles = new File[] {
-                new File(Api.GAME_TEXDB_PATH, "gta3.img"),
-                new File(Api.GAME_INSTALL_PATH, "db/gta3/New Folder/gta3.etc.dat"),
-                new File(Api.GAME_CACHE_PATH, "db/gta3/New Folder/gta3.etc.dat")
-        };
-
-        for (File gameFile : gameFiles) {
-            if (gameFile.isFile() && gameFile.length() > 1_000_000L) {
-                return true;
-            }
+        if (installed) {
+            Log.i("BrasilCityLauncher", "Dados do jogo encontrados em: " +
+                    gameDataFile.getAbsolutePath() + " (" + gameDataFile.length() + " bytes)");
+        } else {
+            Log.w("BrasilCityLauncher", "Dados do jogo não encontrados em " + Api.GAME_CACHE_PATH);
         }
-        return false;
+        return installed;
     }
 
     private boolean checkFteamFile(File fteamFile) {
