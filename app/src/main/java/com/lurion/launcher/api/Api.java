@@ -50,6 +50,10 @@ public class Api {
      * fazendo o launcher mostrar JOGAR mesmo com a estrutura incorreta.
      */
     public static java.io.File findGameDataFile() {
+        // Migra automaticamente o diretório extra criado pelo ZIP antigo.
+        // Assim, quem já baixou os arquivos não precisa baixar os 1,7 GB outra vez.
+        normalizeLegacyGta3Directory();
+
         java.io.File gta3Etc = new java.io.File(GAME_CACHE_PATH, "db/gta3/gta3.etc.dat");
         if (gta3Etc.isFile() && gta3Etc.length() > 0L) {
             return gta3Etc;
@@ -61,6 +65,49 @@ public class Api {
         }
 
         return null;
+    }
+
+    private static void normalizeLegacyGta3Directory() {
+        java.io.File gta3Directory = new java.io.File(GAME_CACHE_PATH, "db/gta3");
+        java.io.File legacyDirectory = new java.io.File(gta3Directory, "New Folder");
+
+        if (!legacyDirectory.isDirectory()) {
+            return;
+        }
+
+        moveLegacyDirectoryContents(legacyDirectory, gta3Directory);
+    }
+
+    private static void moveLegacyDirectoryContents(java.io.File source, java.io.File destination) {
+        java.io.File[] children = source.listFiles();
+        if (children == null) {
+            return;
+        }
+
+        for (java.io.File child : children) {
+            java.io.File target = new java.io.File(destination, child.getName());
+
+            if (!target.exists() && child.renameTo(target)) {
+                continue;
+            }
+
+            if (child.isDirectory()) {
+                if (!target.exists()) {
+                    target.mkdirs();
+                }
+                if (target.isDirectory()) {
+                    moveLegacyDirectoryContents(child, target);
+                }
+            } else if (target.isFile() && target.length() == 0L && child.length() > 0L) {
+                target.delete();
+                child.renameTo(target);
+            }
+        }
+
+        java.io.File[] remaining = source.listFiles();
+        if (remaining != null && remaining.length == 0) {
+            source.delete();
+        }
     }
 
     public static boolean isStorageAvailable() {
