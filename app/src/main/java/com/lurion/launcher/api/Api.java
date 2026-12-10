@@ -44,38 +44,41 @@ public class Api {
         return GAME_CACHE_ZIP;
     }
 
-    /**
-     * Confirma os arquivos de dados no caminho que o motor GTA utiliza.
-     * A busca recursiva antiga aceitava "db/gta3/New Folder/gta3.etc.dat",
-     * fazendo o launcher mostrar JOGAR mesmo com a estrutura incorreta.
-     */
-    public static java.io.File findGameDataFile() {
-        // Migra automaticamente o diretório extra criado pelo ZIP antigo.
-        // Assim, quem já baixou os arquivos não precisa baixar os 1,7 GB outra vez.
-        normalizeLegacyGta3Directory();
-
-        java.io.File gta3Etc = new java.io.File(GAME_CACHE_PATH, "db/gta3/gta3.etc.dat");
-        if (gta3Etc.isFile() && gta3Etc.length() > 0L) {
-            return gta3Etc;
+    public static String gameArchiveEntryPath(String name, boolean wrapped) {
+        String path = name.replace('\\', '/');
+        while (path.startsWith("./")) {
+            path = path.substring(2);
         }
-
-        java.io.File gta3Img = new java.io.File(GAME_CACHE_PATH, "db/gta3/gta3.img");
-        if (gta3Img.isFile() && gta3Img.length() > 0L) {
-            return gta3Img;
+        if (wrapped && path.startsWith("files/")) {
+            return path.substring("files/".length());
         }
-
-        return null;
+        return path;
     }
 
-    private static void normalizeLegacyGta3Directory() {
-        java.io.File gta3Directory = new java.io.File(GAME_CACHE_PATH, "db/gta3");
-        java.io.File legacyDirectory = new java.io.File(gta3Directory, "New Folder");
-
-        if (!legacyDirectory.isDirectory()) {
-            return;
+    public static java.io.File findGameDataFile() {
+        java.io.File root = new java.io.File(GAME_CACHE_PATH);
+        java.io.File wrappedRoot = new java.io.File(root, "files");
+        if (new java.io.File(wrappedRoot, "texdb").isDirectory()) {
+            moveLegacyDirectoryContents(wrappedRoot, root);
         }
 
-        moveLegacyDirectoryContents(legacyDirectory, gta3Directory);
+        java.io.File textureFolder = new java.io.File(root, "texdb/gta3");
+        java.io.File nestedFolder = new java.io.File(textureFolder, "New Folder");
+        if (nestedFolder.isDirectory() &&
+                !hasGameData(new java.io.File(textureFolder, "gta3.etc.dat"))) {
+            moveLegacyDirectoryContents(nestedFolder, textureFolder);
+        }
+
+        java.io.File image = new java.io.File(root, "texdb/gta3.img");
+        boolean hasTextures = hasGameData(new java.io.File(textureFolder, "gta3.etc.dat")) ||
+                hasGameData(new java.io.File(textureFolder, "gta3.dxt.dat")) ||
+                hasGameData(new java.io.File(textureFolder, "gta3.pvr.dat")) ||
+                hasGameData(new java.io.File(textureFolder, "gta3.unc.dat"));
+        return hasGameData(image) && hasTextures ? image : null;
+    }
+
+    private static boolean hasGameData(java.io.File file) {
+        return file.isFile() && file.length() > 0L;
     }
 
     private static void moveLegacyDirectoryContents(java.io.File source, java.io.File destination) {

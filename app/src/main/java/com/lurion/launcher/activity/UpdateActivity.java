@@ -322,6 +322,7 @@ public class UpdateActivity extends AppCompatActivity {
         long totalBytes = 0L;
 
         try (ZipFile archive = new ZipFile(zipFile)) {
+            boolean wrapped = archive.getEntry("files/texdb/gta3.img") != null;
             java.util.Enumeration<? extends ZipEntry> enumeration = archive.entries();
             while (enumeration.hasMoreElements()) {
                 ZipEntry entry = enumeration.nextElement();
@@ -333,7 +334,7 @@ public class UpdateActivity extends AppCompatActivity {
             long extractedBytes = 0L;
             int lastProgress = -1;
             for (ZipEntry entry : entries) {
-                String entryName = entry.getName();
+                String entryName = Api.gameArchiveEntryPath(entry.getName(), wrapped);
                 File target = new File(outputDir, entryName);
                 String targetPath = target.getCanonicalPath();
                 if (!targetPath.equals(outputDir.getCanonicalPath()) &&
@@ -341,7 +342,7 @@ public class UpdateActivity extends AppCompatActivity {
                     throw new IOException("Entrada ZIP inválida: " + entryName);
                 }
 
-                if (entry.isDirectory()) {
+                if (entry.isDirectory() || entryName.endsWith("/")) {
                     if (!target.exists() && !target.mkdirs())
                         throw new IOException("Não foi possível criar: " + targetPath);
                     continue;

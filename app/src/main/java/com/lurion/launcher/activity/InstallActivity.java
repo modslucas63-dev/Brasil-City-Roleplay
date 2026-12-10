@@ -284,7 +284,7 @@ public class InstallActivity extends AppCompatActivity {
                 // A estrutura de pastas do ZIP pode variar entre versões do pacote.
                 File gameDataFile = Api.findGameDataFile();
                 if (gameDataFile == null || gameDataFile.length() <= 0L) {
-                    throw new Exception("Download concluído, mas gta3.etc.dat/gta3.img não foi encontrado após a extração. Verifique o pacote do jogo.");
+                    throw new Exception("Download concluído, mas texdb/gta3.img não foi encontrado após a extração. Verifique o pacote do jogo.");
                 }
                 android.util.Log.i("InstallActivity", "Dados do jogo encontrados em: " +
                         gameDataFile.getAbsolutePath() + " (" + gameDataFile.length() + " bytes)");
@@ -317,6 +317,7 @@ public class InstallActivity extends AppCompatActivity {
         long totalBytes = 0L;
 
         try (ZipFile archive = new ZipFile(zipFile)) {
+            boolean wrapped = archive.getEntry("files/texdb/gta3.img") != null;
             java.util.Enumeration<? extends ZipEntry> enumeration = archive.entries();
             while (enumeration.hasMoreElements()) {
                 ZipEntry entry = enumeration.nextElement();
@@ -328,27 +329,13 @@ public class InstallActivity extends AppCompatActivity {
             long extractedBytes = 0L;
             int lastProgress = -1;
             for (ZipEntry entry : entries) {
-                String originalEntryName = entry.getName();
-
-                // Alguns ZIPs gerados no Windows armazenam caminhos com barra invertida.
-                // Android/Linux só reconhece "/" como separador de diretórios.
-                // Normalizamos ANTES de criar o arquivo, não apenas no texto da tela.
-                String entryName = originalEntryName.replace('\\', '/');
-
-                // O pacote atual traz gta3.etc.dat dentro de "db/gta3/New Folder/".
-                // Esse diretório extra não faz parte do caminho esperado pelo motor GTA.
-                // Remove somente esse invólucro, preservando o restante da estrutura.
-                entryName = entryName.replaceAll("(?i)(/gta3)/New Folder/", "$1/");
-
-                while (entryName.startsWith("./")) {
-                    entryName = entryName.substring(2);
-                }
+                String entryName = Api.gameArchiveEntryPath(entry.getName(), wrapped);
 
                 File target = new File(outputDir, entryName);
                 String targetPath = target.getCanonicalPath();
                 if (!targetPath.equals(outputDir.getCanonicalPath()) &&
                         !targetPath.startsWith(outputRoot)) {
-                    throw new IOException("Entrada ZIP inválida: " + originalEntryName);
+                    throw new IOException("Entrada ZIP inválida: " + entry.getName());
                 }
 
                 boolean directoryEntry = entry.isDirectory() || entryName.endsWith("/");
